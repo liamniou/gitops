@@ -276,19 +276,6 @@ updates:
   - package-ecosystem: "docker-compose"
     assignees:
       - "liamniou"
-    directory: "/eva00/slskd/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: "deps(slskd)"
-    labels:
-      - "dependencies"
-      - "docker"
-  - package-ecosystem: "docker-compose"
-    assignees:
-      - "liamniou"
     directory: "/eva00/subgen/"
     schedule:
       interval: "weekly"
@@ -374,19 +361,6 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: "deps(radarr)"
-    labels:
-      - "dependencies"
-      - "docker"
-  - package-ecosystem: "docker-compose"
-    assignees:
-      - "liamniou"
-    directory: "/eva00/caddy/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: "deps(caddy)"
     labels:
       - "dependencies"
       - "docker"
@@ -614,19 +588,6 @@ updates:
   - package-ecosystem: "docker-compose"
     assignees:
       - "liamniou"
-    directory: "/eva00/calibre-web/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: "deps(calibre-web)"
-    labels:
-      - "dependencies"
-      - "docker"
-  - package-ecosystem: "docker-compose"
-    assignees:
-      - "liamniou"
     directory: "/eva00/cloudflared/"
     schedule:
       interval: "weekly"
@@ -686,19 +647,6 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: "deps(dockhand)"
-    labels:
-      - "dependencies"
-      - "docker"
-  - package-ecosystem: "docker-compose"
-    assignees:
-      - "liamniou"
-    directory: "/eva00/eavesdrop/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: "deps(eavesdrop)"
     labels:
       - "dependencies"
       - "docker"

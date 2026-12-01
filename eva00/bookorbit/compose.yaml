@@ -28,7 +28,6 @@ services:
       postgres:
         condition: service_healthy
     volumes:
-      # Shared library with calibre-web.
       - /media/books:/books
       - /home/lestar/_volumes/bookorbit/data/app:/data
     read_only: true
