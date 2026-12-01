@@ -4,6 +4,9 @@ services:
     image: grafana/alloy:v1.22.0
     container_name: alloy
     restart: unless-stopped
+    environment:
+      # Live heap is ~0.5 GB; without a soft limit the Go GC lets RSS grow to ~2x that.
+      - GOMEMLIMIT=900MiB
     command:
       - run
       - --server.http.listen-addr=0.0.0.0:12345
