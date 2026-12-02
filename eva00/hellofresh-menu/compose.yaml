@@ -1,0 +1,28 @@
+# HelloFresh box (selected dishes) translated to Russian, refreshed daily at 06:00.
+# UI: http://192.168.0.237:8098  (LAN only)
+# Data: /home/lestar/_volumes/hellofresh-menu/{site,state} — weeks are archived, never deleted.
+
+services:
+  hellofresh-menu:
+    # Built from github.com/liamniou/hellofresh-menu.
+    image: ghcr.io/liamniou/hellofresh-menu:2026.12.2.1@sha256:f3f82d1373afc16ff2ec4b8ac64b9c7c813aea2510e9bd44b2ba7b09d307582f
+    container_name: hellofresh-menu
+    restart: unless-stopped
+    mem_limit: 2g
+    shm_size: 1g
+    ports:
+      - "8098:8080"
+    environment:
+      TZ: Europe/Stockholm
+      # Vaultwarden item "www.hellofresh.se" (login username/password), injected by doco-cd.
+      HF_USERNAME: ${HF_USERNAME}
+      HF_PASSWORD: ${HF_PASSWORD}
+      HF_SUBSCRIPTION_ID: "2696732"
+      WEEK_OFFSETS: "0,1"
+      RUN_AT: "06:00"
+      LLM_BASE_URL: http://192.168.0.237:4141/v1
+      LLM_MODEL: gemini-3.8-flash
+      LLM_CONCURRENCY: "4"
+    volumes:
+      - /home/lestar/_volumes/hellofresh-menu/site:/site
+      - /home/lestar/_volumes/hellofresh-menu/state:/state

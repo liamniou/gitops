@@ -1043,3 +1043,16 @@ updates:
     labels:
       - "dependencies"
       - "docker"
+  - package-ecosystem: "docker-compose"
+    assignees:
+      - "liamniou"
+    directory: "/eva00/hellofresh-menu/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps(hellofresh-menu)"
+    labels:
+      - "dependencies"
+      - "docker"
