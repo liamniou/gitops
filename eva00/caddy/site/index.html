@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posture</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f6f4; --fg:#1d1d1b; --muted:#6b6b66; --card:#fff; --line:#e2e2dc; --accent:#2f7d5b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --fg:#e8e8e3; --muted:#9a9a94; --card:#1e1e1e; --line:#2e2e2e; --accent:#5fbf92; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line);
+           padding: 12px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; }
+  header a { color: var(--muted); font-size: 13px; }
+  input[type=search] { flex: 1; min-width: 200px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+                       background: var(--card); color: var(--fg); font: inherit; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  #player { display: none; margin-bottom: 20px; }
+  #player video { width: 100%; max-height: 70vh; background: #000; border-radius: 10px; }
+  #now { margin: 8px 2px; font-weight: 600; }
+  #now small { color: var(--muted); font-weight: 400; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; }
+  summary { cursor: pointer; padding: 10px 14px; font-weight: 600; }
+  summary .count { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  ul { list-style: none; margin: 0; padding: 0 6px 8px; }
+  li button { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; padding: 7px 8px; border-radius: 6px;
+              display: flex; justify-content: space-between; gap: 12px; }
+  li button:hover, li button.active { background: var(--bg); }
+  li button.active { color: var(--accent); font-weight: 600; }
+  li.watched .title::after { content: " ✓"; color: var(--accent); }
+  .meta { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #status { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Posture</h1>
+  <input id="q" type="search" placeholder="Поиск…" autocomplete="off">
+  <a href="/downloads/">Все файлы</a>
+</header>
+<main>
+  <section id="player">
+    <video id="video" controls preload="metadata" playsinline></video>
+    <div id="now"></div>
+  </section>
+  <p id="status">Загрузка…</p>
+  <div id="groups"></div>
+</main>
+<script>
+// Video library over Caddy's /downloads file_server. Caddy returns a JSON
+// directory listing for "Accept: application/json"; lesson titles/order come
+// from the yt-dlp .info.json next to each video when it exists.
+const ROOT = '/downloads/';
+const WATCHED_KEY = 'posture-watched';
+const watched = new Set(JSON.parse(localStorage.getItem(WATCHED_KEY) || '[]'));
+const $ = id => document.getElementById(id);
+// location.origin never contains user:pass, which fetch() rejects in URLs.
+const abs = path => new URL(path, location.origin).href;
+
+async function listDir(path) {
+  const res = await fetch(abs(path), { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+  return res.json();
+}
+
+function guessGroup(title) {
+  if (/тейп/i.test(title)) return 'Тейпирование';
+  const numbered = title.match(/^(.*?)\s*\(\d+\)$/);
+  return numbered ? numbered[1] : 'Разное';
+}
+
+async function loadVideos() {
+  const videos = [];
+  const dirs = (await listDir(ROOT)).filter(e => e.is_dir).map(e => e.name.replace(/\/$/, ''));
+  for (const dir of dirs) {
+    const base = ROOT + encodeURIComponent(dir) + '/';
+    const entries = await listDir(base);
+    const names = new Set(entries.map(e => e.name));
+    await Promise.all(entries.filter(e => !e.is_dir && /\.mp4$/i.test(e.name)).map(async e => {
+      const stem = e.name.replace(/\.mp4$/i, '');
+      let info = {};
+      if (names.has(stem + '.info.json')) {
+        try { info = await (await fetch(abs(base + encodeURIComponent(stem + '.info.json')))).json(); } catch (_) {}
+      }
+      const fileTitle = stem.replace(/\s*\[[^\]]*\]$/, '');
+      videos.push({
+        key: dir + '/' + e.name,
+        url: base + encodeURIComponent(e.name),
+        title: info.title || fileTitle,
+        group: info.playlist_title || guessGroup(fileTitle),
+        index: info.playlist_index || 0,
+        duration: info.duration,
+        size: e.size,
+      });
+    }));
+  }
+  return videos;
+}
+
+const collator = new Intl.Collator('ru', { numeric: true, sensitivity: 'base' });
+const isLesson = g => /^Урок\s/i.test(g);
+function compareGroups(a, b) {
+  if (isLesson(a) !== isLesson(b)) return isLesson(a) ? -1 : 1;
+  return collator.compare(a, b);
+}
+
+function fmtMeta(v) {
+  if (v.duration) {
+    const s = Math.round(v.duration);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+  return v.size ? `${Math.round(v.size / 1048576)} MB` : '';
+}
+
+function render(videos) {
+  const groups = new Map();
+  for (const v of videos) {
+    if (!groups.has(v.group)) groups.set(v.group, []);
+    groups.get(v.group).push(v);
+  }
+  const container = $('groups');
+  container.replaceChildren();
+  for (const name of [...groups.keys()].sort(compareGroups)) {
+    const items = groups.get(name).sort((a, b) => a.index - b.index || collator.compare(a.title, b.title));
+    const details = document.createElement('details');
+    details.dataset.group = name.toLowerCase();
+    const summary = document.createElement('summary');
+    summary.textContent = name;
+    const count = document.createElement('span');
+    count.className = 'count';
+    count.textContent = items.length;
+    summary.append(count);
+    const ul = document.createElement('ul');
+    for (const v of items) {
+      const li = document.createElement('li');
+      li.dataset.key = v.key;
+      li.dataset.text = (v.title + ' ' + name).toLowerCase();
+      li.classList.toggle('watched', watched.has(v.key));
+      const btn = document.createElement('button');
+      const title = document.createElement('span');
+      title.className = 'title';
+      title.textContent = v.title;
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = fmtMeta(v);
+      btn.append(title, meta);
+      btn.addEventListener('click', () => play(v, btn));
+      li.append(btn);
+      ul.append(li);
+    }
+    details.append(summary, ul);
+    container.append(details);
+  }
+}
+
+let current = null;
+function play(v, btn) {
+  current = v;
+  document.querySelectorAll('li button.active').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const video = $('video');
+  video.src = v.url;
+  $('now').replaceChildren(v.title, ' ', Object.assign(document.createElement('small'), { textContent: '— ' + v.group }));
+  $('player').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  video.play().catch(() => {});
+}
+
+$('video').addEventListener('timeupdate', e => {
+  const video = e.target;
+  if (!current || watched.has(current.key) || !video.duration) return;
+  if (video.currentTime / video.duration > 0.9) {
+    watched.add(current.key);
+    localStorage.setItem(WATCHED_KEY, JSON.stringify([...watched]));
+    document.querySelector(`li[data-key="${CSS.escape(current.key)}"]`)?.classList.add('watched');
+  }
+});
+
+$('q').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  for (const details of document.querySelectorAll('#groups details')) {
+    let shown = 0;
+    for (const li of details.querySelectorAll('li')) {
+      const match = !q || li.dataset.text.includes(q);
+      li.hidden = !match;
+      shown += match;
+    }
+    details.hidden = shown === 0;
+    details.open = Boolean(q) && shown > 0;
+  }
+});
+
+loadVideos()
+  .then(videos => {
+    render(videos);
+    $('status').textContent = `${videos.length} видео`;
+  })
+  .catch(err => { $('status').textContent = 'Не удалось загрузить список: ' + err.message; });
+</script>
+</body>
+</html>
