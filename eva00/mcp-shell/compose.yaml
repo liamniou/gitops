@@ -49,7 +49,10 @@ services:
 
   # HTTPS front so Nod accepts the URL; see Caddyfile for why.
   mcp-shell-tls:
-    image: caddy:2.11.7-alpine@sha256:eb4d35b7452d1ab6171fbdbe8d9275b2301dad6dad92115d91e19fb9b24d510f
+    build:
+      context: .
+      dockerfile: Dockerfile.tls
+    image: mcp-shell-tls:local
     container_name: mcp-shell-tls
     restart: unless-stopped
     user: "1000:1000"
