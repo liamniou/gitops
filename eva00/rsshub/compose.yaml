@@ -23,7 +23,7 @@ services:
   browserless:
     mem_limit: 608m # peak 14d +25%
     # browserless/chrome (v1) is unmaintained; v2 still accepts puppeteer at ws://browserless:3000.
-    image: ghcr.io/browserless/chromium:v2.64.4@sha256:cee2fee0b7c92dfb70f0ab0738801a358b8548e5fdb954d5ca9315e459d11a71
+    image: ghcr.io/browserless/chromium:v2.65.0@sha256:784631e25cb9648655e7d559c22be917e7e849db496b0f1761520522be2a9208
     restart: always
     ulimits:
       core:
