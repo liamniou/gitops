@@ -1,0 +1,17 @@
+# TLS front for mcp-shell, reachable only from Nod's server over the nod_mcp network.
+# Nod only connects to "public" https:443 URLs, so this listens on 192.175.48.2 (a range Nod
+# treats as public, but the network is internal and never routed) with a cert from Caddy's
+# local CA. nod-server maps shlmcp.tokyo3.eu to that IP and trusts the CA root
+# (see /home/lestar/containers/nod/compose.override.yaml).
+{
+	admin off
+	auto_https disable_redirects
+	skip_install_trust
+}
+
+shlmcp.tokyo3.eu {
+	tls internal
+	reverse_proxy mcp-shell:8000 {
+		flush_interval -1
+	}
+}

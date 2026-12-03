@@ -18,7 +18,7 @@ services:
       - /healthz
     # MCP_SHELL_API_KEY: Vaultwarden item "mcp-shell" (field MCP_SHELL_API_KEY),
     # injected by doco-cd. Nod sends it as a bearer token (Apps > Connect MCP >
-    # API key, URL http://mcp-shell:8000/mcp).
+    # API key, URL https://shlmcp.tokyo3.eu/mcp via mcp-shell-tls).
     environment:
       - TZ=Europe/Stockholm
       - HOME=/home/lestar
@@ -45,8 +45,50 @@ services:
     # No published ports: only Nod's server (on nod_outbound) can reach it.
     networks:
       - nod_outbound
+      - tls
+
+  # HTTPS front so Nod accepts the URL; see Caddyfile for why.
+  mcp-shell-tls:
+    image: caddy:2.11.7-alpine@sha256:eb4d35b7452d1ab6171fbdbe8d9275b2301dad6dad92115d91e19fb9b24d510f
+    container_name: mcp-shell-tls
+    restart: unless-stopped
+    user: "1000:1000"
+    mem_limit: 128m
+    pids_limit: 64
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Local CA lives here; nod-server mounts caddy/pki/authorities/local/root.crt.
+      - /home/lestar/_volumes/mcp-shell-tls/data:/data
+    tmpfs:
+      - /config:uid=1000,gid=1000,mode=700,size=1m
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "443"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    depends_on:
+      - mcp-shell
+    networks:
+      tls: {}
+      nod_mcp:
+        ipv4_address: 192.175.48.2
 
 networks:
   nod_outbound:
     # Owned by the nod stack (/home/lestar/containers/nod).
     external: true
+  tls:
+    internal: true
+  # Joined by nod-server. 192.175.48.0/29 is AS112 space that Nod's "public address" check
+  # allows; the network is internal, so the range is only shadowed inside these containers.
+  nod_mcp:
+    name: nod_mcp
+    internal: true
+    ipam:
+      config:
+        - subnet: 192.175.48.0/29
