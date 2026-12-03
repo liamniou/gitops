@@ -1,7 +1,7 @@
 services:
   whisper-asr:
     mem_limit: 1264m # peak 14d +25%
-    image: onerahmet/openai-whisper-asr-webservice:v2.0.0-gpu
+    image: onerahmet/openai-whisper-asr-webservice:v2.0.1-gpu
     container_name: whisper-asr
     restart: unless-stopped
     ports:
