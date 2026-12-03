@@ -1,0 +1,9 @@
+# Unrestricted mode (needs MCP_SHELL_ALLOW_UNSAFE=1): only `shell_exec` is
+# exposed and it runs `bash -c` as uid 1000 inside the container. Reach is
+# limited to what compose.yaml mounts (/home/lestar), no docker socket.
+security:
+  enabled: false
+  working_directory: /home/lestar
+  max_execution_time: 300s
+  max_output_size: 1048576
+  audit_log: true

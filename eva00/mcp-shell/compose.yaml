@@ -1,0 +1,52 @@
+services:
+  mcp-shell:
+    mem_limit: 512m
+    pids_limit: 256
+    build: .
+    image: mcp-shell:local
+    container_name: mcp-shell
+    restart: unless-stopped
+    user: "1000:1000"
+    command:
+      - --stdio
+      - mcp-shell
+      - --outputTransport
+      - streamableHttp
+      - --port
+      - "8000"
+      - --healthEndpoint
+      - /healthz
+    # MCP_SHELL_API_KEY: Vaultwarden item "mcp-shell" (field MCP_SHELL_API_KEY),
+    # injected by doco-cd. Nod sends it as a bearer token (Apps > Connect MCP >
+    # API key, URL http://mcp-shell:8000/mcp).
+    environment:
+      - TZ=Europe/Stockholm
+      - HOME=/home/lestar
+      - SUPERGATEWAY_API_KEY=${MCP_SHELL_API_KEY:?MCP_SHELL_API_KEY is required}
+      - MCP_SHELL_ALLOW_UNSAFE=1
+      - MCP_SHELL_SEC_CONFIG_FILE=/etc/mcp-shell/security.yaml
+      - MCP_SHELL_LOG_LEVEL=info
+    volumes:
+      - ./security.yaml:/etc/mcp-shell/security.yaml:ro
+      - /home/lestar:/home/lestar
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=1777,size=256m
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    # No published ports: only Nod's server (on nod_outbound) can reach it.
+    networks:
+      - nod_outbound
+
+networks:
+  nod_outbound:
+    # Owned by the nod stack (/home/lestar/containers/nod).
+    external: true
