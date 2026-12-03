@@ -1,4 +1,4 @@
-# TLS front for mcp-shell, reachable only from Nod's server over the nod_mcp network.
+# TLS front for MCP servers (mcp-shell, arr-mcp), reachable only from Nod's server over nod_mcp.
 # Nod only connects to "public" https:443 URLs, so this listens on 192.175.48.2 (a range Nod
 # treats as public, but the network is internal and never routed) with a cert from Caddy's
 # local CA. nod-server maps shlmcp.tokyo3.eu to that IP and trusts the CA root
@@ -13,5 +13,18 @@ shlmcp.tokyo3.eu {
 	tls internal
 	reverse_proxy mcp-shell:8000 {
 		flush_interval -1
+	}
+}
+
+# Only /mcp: the setup/config UI must not be reachable from Nod.
+arrmcp.tokyo3.eu {
+	tls internal
+	handle /mcp {
+		reverse_proxy arr-mcp:6060 {
+			flush_interval -1
+		}
+	}
+	handle {
+		respond 404
 	}
 }

@@ -1,0 +1,50 @@
+services:
+  # One MCP server for the *arr stack (https://github.com/bardesss/arr-mcp).
+  # Nod reaches it at https://arrmcp.tokyo3.eu/mcp through mcp-shell-tls (gitops
+  # eva00/mcp-shell), which proxies only /mcp over the internal nod_mcp network.
+  # Config (services, token hash, UI password hash) lives in
+  # /home/lestar/_volumes/arr-mcp/config/config.yaml and references the env vars below.
+  arr-mcp:
+    image: ghcr.io/bardesss/arr-mcp:2.7.3@sha256:9fc8abead7cf9afc609203952e61a2404df176b0108a9af582a33a9c14f0dc35
+    container_name: arr-mcp
+    restart: unless-stopped
+    # Unprivileged from the start: the config dir is already owned by 1000.
+    user: "1000:1000"
+    mem_limit: 512m
+    pids_limit: 128
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Service keys: Vaultwarden item "arr-mcp" (copies of each app's key), injected by
+    # doco-cd. The Nod bearer token (field ARR_MCP_NOD_TOKEN) is stored only as a hash
+    # in config.yaml; the UI login is the item's username/password.
+    environment:
+      - TZ=Europe/Stockholm
+      - RADARR_API_KEY=${RADARR_API_KEY:?required}
+      - RADARR_RU_API_KEY=${RADARR_RU_API_KEY:?required}
+      - RADARR_BY_API_KEY=${RADARR_BY_API_KEY:?required}
+      - SONARR_API_KEY=${SONARR_API_KEY:?required}
+      - SONARR_RU_API_KEY=${SONARR_RU_API_KEY:?required}
+      - PROWLARR_API_KEY=${PROWLARR_API_KEY:?required}
+      - BAZARR_API_KEY=${BAZARR_API_KEY:?required}
+      - SEERR_API_KEY=${SEERR_API_KEY:?required}
+      - QBIT_9088_PASSWORD=${QBIT_9088_PASSWORD:?required}
+      - QBIT_9089_PASSWORD=${QBIT_9089_PASSWORD:?required}
+      - PLEX_TOKEN=${PLEX_TOKEN:?required}
+    volumes:
+      - /home/lestar/_volumes/arr-mcp/config:/config
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=1777,size=64m
+    # Config UI on loopback only (open via VS Code port forwarding).
+    ports:
+      - 127.0.0.1:6060:6060
+    networks:
+      - default
+      - nod_mcp
+
+networks:
+  nod_mcp:
+    # Owned by the mcp-shell stack (gitops eva00/mcp-shell).
+    external: true
