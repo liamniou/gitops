@@ -1,7 +1,7 @@
 services:
   web:
     mem_limit: 80m # peak 7d +20%
-    image: ghcr.io/liamniou/best-wines-in-sweden-web:2026.12.7.6@sha256:337ee5cea98b3e2512801bd13ab0bd3dcaffa791cb2dc4f6c8485577cb86ccf6
+    image: ghcr.io/liamniou/best-wines-in-sweden-web:2026.12.7.8@sha256:a2e46680063f299cae4552e38c3561da980b6e4fe08b78d9ae972a4a3b62d275
     container_name: best_wines
     restart: unless-stopped
     ports:
