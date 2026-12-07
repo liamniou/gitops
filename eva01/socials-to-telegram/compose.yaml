@@ -10,7 +10,7 @@ services:
 
   bot:
     mem_limit: 80m # peak 7d +20%
-    image: ghcr.io/liamniou/socials-to-telegram:2026.10.23.21@sha256:8cc537b6db2ff08ec640a1507ac1a5c646ec587bcda1ec19fa96673ae0006d5b
+    image: ghcr.io/liamniou/socials-to-telegram:2026.12.3.25@sha256:6407e7b50851a0242d32ffa1b47727c1fe41f4c8e153028c90c96c4d96d1eff4
     container_name: socials-to-telegram-bot
     restart: unless-stopped
     environment:
@@ -24,7 +24,7 @@ services:
 
   worker:
     mem_limit: 144m # peak 7d +20%
-    image: ghcr.io/liamniou/socials-to-telegram:2026.10.23.21@sha256:8cc537b6db2ff08ec640a1507ac1a5c646ec587bcda1ec19fa96673ae0006d5b
+    image: ghcr.io/liamniou/socials-to-telegram:2026.12.3.25@sha256:6407e7b50851a0242d32ffa1b47727c1fe41f4c8e153028c90c96c4d96d1eff4
     container_name: socials-to-telegram-worker
     restart: unless-stopped
     command: ["worker.py"]
@@ -39,7 +39,7 @@ services:
 
   metrics:
     mem_limit: 64m
-    image: ghcr.io/liamniou/socials-to-telegram:2026.10.23.21@sha256:8cc537b6db2ff08ec640a1507ac1a5c646ec587bcda1ec19fa96673ae0006d5b
+    image: ghcr.io/liamniou/socials-to-telegram:2026.12.3.25@sha256:6407e7b50851a0242d32ffa1b47727c1fe41f4c8e153028c90c96c4d96d1eff4
     container_name: socials-to-telegram-metrics
     restart: unless-stopped
     command: ["metrics.py"]
