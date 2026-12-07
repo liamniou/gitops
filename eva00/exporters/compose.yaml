@@ -1,7 +1,7 @@
 services:
   bus-exporter:
     mem_limit: 64m
-    image: ghcr.io/liamniou/bus-exporter:2026.10.23.3@sha256:a53c4c32a1a491fd8b4c75cf49395624d0c907ed1ac5244ff56af1bfbe788af2
+    image: ghcr.io/liamniou/bus-exporter:2026.12.3.4@sha256:5d543db3b91e905dad7b84ddf9f3caf3cd24296458dfde4838360aad7982a3b7
     container_name: bus-exporter
     restart: unless-stopped
     ports:
