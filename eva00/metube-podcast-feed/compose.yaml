@@ -1,7 +1,7 @@
 services:
   metube-podcast-feed:
     mem_limit: 96m # peak 7d +20%
-    image: ghcr.io/liamniou/metube-podcast-feed:2026.10.23.3@sha256:b439981849e2452b776b33b3f537b0109eb341003d4ebaee897cf38ea3718be7
+    image: ghcr.io/liamniou/metube-podcast-feed:2026.12.3.4@sha256:af0a6fed4d83feb432e5af4c6fc0459ae042c282c2bb3471b59f52e0bbb0266f
     container_name: metube-podcast-feed
     restart: unless-stopped
     ports:
