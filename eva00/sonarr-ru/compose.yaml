@@ -20,7 +20,7 @@ services:
         - /mnt
       timeout: 10s
     # Built from github.com/liamniou/arr-ru-patches (linuxserver/sonarr + Sonarr.RuntimePatches.dll).
-    image: ghcr.io/liamniou/sonarr-ru:2026.10.23.4@sha256:aa202f4591b0b5ea1cfad2f78ea9ea00c6bc38e1c255ba924f3467c937f96ab7
+    image: ghcr.io/liamniou/sonarr-ru:2026.12.3.5@sha256:8bcc8069997834e9d4b48dddfe52ee05f4f434d0884ff584e41704988e10c2f4
     ports:
       - 8990:8989
     restart: unless-stopped
