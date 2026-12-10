@@ -17,3 +17,25 @@ services:
     volumes:
       - /home/lestar/_volumes/bazarr/config:/config
       - /media:/media
+
+  # Bazarr+ translator sidecar. Bazarr+ sends no OpenRouter key, so jobs use BACKEND_ORDER:
+  # the local copilot-api proxy (no key needed). Bazarr+ URL: http://ai-subtitle-translator:8765
+  # Port not published: 8765 on the host is taken by omnara-gateway.
+  ai-subtitle-translator:
+    mem_limit: 512m
+    image: ghcr.io/lavx/ai-subtitle-translator:2.3.0
+    container_name: ai-subtitle-translator
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Stockholm
+      - BACKEND_ORDER=openai_compatible
+      - OPENAI_COMPATIBLE_PRESET=custom
+      - OPENAI_COMPATIBLE_BASE_URL=http://192.168.0.237:4141/v1
+      - OPENAI_COMPATIBLE_MODEL=claude-sonnet-5.5
+      - OPENAI_COMPATIBLE_BATCH_SIZE=100
+      - OPENAI_COMPATIBLE_PARALLEL_BATCHES=4
+      - REQUEST_TIMEOUT=180
+      - MAX_RETRIES=3
+      - JOB_RETENTION_HOURS=72
+    volumes:
+      - /home/lestar/_volumes/ai-subtitle-translator/data:/app/data
