@@ -237,19 +237,6 @@ updates:
   - package-ecosystem: "docker-compose"
     assignees:
       - "liamniou"
-    directory: "/eva00/lingarr/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: "deps(lingarr)"
-    labels:
-      - "dependencies"
-      - "docker"
-  - package-ecosystem: "docker-compose"
-    assignees:
-      - "liamniou"
     directory: "/eva00/profilarr/"
     schedule:
       interval: "weekly"
