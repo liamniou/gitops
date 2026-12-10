@@ -1,7 +1,10 @@
 services:
   bazarr:
     mem_limit: 6416m # peak 7d +20%
-    image: linuxserver/bazarr:1.6.2
+    # Bazarr+ fork (drop-in for upstream). Revert: image linuxserver/bazarr:1.6.2 and restore
+    # /home/lestar/_volumes/bazarr/config-backup-20261210-155819 (upstream can't read the PBKDF2 password hash).
+    # FlareSolverr for Provider Hub plugins: http://192.168.0.237:8191/v1 (prowlarr stack)
+    image: ghcr.io/lavx/bazarr:2.7.2
     container_name: bazarr
     restart: unless-stopped
     environment:
