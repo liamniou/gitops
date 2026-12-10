@@ -2,7 +2,7 @@ services:
   qpanel:
     mem_limit: 240m # peak 14d excl. 10-26 pagination-loop runaway +25%
     # Built by GitHub Actions in github.com/liamniou/qpanel (docker-multiarch workflow).
-    image: ghcr.io/liamniou/qpanel:2026.12.10.13@sha256:d066a16829a7ad593eb8bada79d76dc5b6dc97f9486a59b6efff842cff2d13c9
+    image: ghcr.io/liamniou/qpanel:2026.12.10.14@sha256:6ae76381b7a63c8945219684243343f4a645cd464db773659bc7f2ba8ac87618
     container_name: qpanel
     ports:
       - "8081:5001"
