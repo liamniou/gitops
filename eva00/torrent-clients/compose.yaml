@@ -10,12 +10,16 @@ services:
     restart: unless-stopped
     ports:
       - 9089:9089
+      # Router has a static forward for 52968 -> 192.168.0.237
+      - 52968:52968/tcp
+      - 52968:52968/udp
     environment:
       - PGID=1000
       - PUID=1000
       - QBT_EULA=accept
       - QBT_VERSION=latest
       - QBT_WEBUI_PORT=9089
+      - QBT_TORRENTING_PORT=52968
       - TZ=Europe/Stockholm
     tty: true
     volumes:
@@ -35,12 +39,16 @@ services:
     restart: unless-stopped
     ports:
       - 9088:9088
+      # Router forward kept alive by torrent-upnp
+      - 52969:52969/tcp
+      - 52969:52969/udp
     environment:
       - PGID=1000
       - PUID=1000
       - QBT_EULA=accept
       - QBT_VERSION=latest
       - QBT_WEBUI_PORT=9088
+      - QBT_TORRENTING_PORT=52969
       - TZ=Europe/Stockholm
     tty: true
     volumes:
@@ -50,6 +58,27 @@ services:
       - /media/deluge_itconfig_downloads:/deluge_itconfig_downloads
       - /media/wally:/wally
       - /media/ops:/ops
+
+  # Keeps the router port-forward (UPnP IGD) for the qbit-9088 listen port alive.
+  torrent-upnp:
+    mem_limit: 32m
+    image: alpine:3.25.0
+    container_name: torrent-upnp
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - /bin/sh
+      - -c
+      - |
+        apk add --no-cache miniupnpc >/dev/null
+        while true; do
+          for m in "52969 TCP qbit-9088" "52969 UDP qbit-9088"; do
+            set -- $$m
+            upnpc -e "$$3" -a 192.168.0.237 "$$1" "$$1" "$$2" 7200 >/dev/null 2>&1 \
+              && echo "mapped $$1/$$2" || echo "FAILED to map $$1/$$2"
+          done
+          sleep 1800
+        done
 
   cross-seed:
     mem_limit: 288m # peak 14d +25%
