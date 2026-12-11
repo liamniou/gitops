@@ -1,0 +1,55 @@
+{
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "BrowserSignin": 0,
+  "DefaultNotificationsSetting": 2,
+  "DeveloperToolsAvailability": 2,
+  "EditBookmarksEnabled": false,
+  "FullscreenAllowed": true,
+  "IncognitoModeAvailability": 1,
+  "SyncDisabled": true,
+  "AutoplayAllowed": true,
+  "BrowserAddPersonEnabled": false,
+  "BrowserGuestModeEnabled": false,
+  "DefaultPopupsSetting": 2,
+  "DownloadRestrictions": 0,
+  "DownloadDirectory": "/home/neko/Downloads/browser",
+  "PromptForDownloadLocation": false,
+  "VideoCaptureAllowed": true,
+  "AllowFileSelectionDialogs": false,
+  "BookmarkBarEnabled": false,
+  "PasswordManagerEnabled": false,
+  "BrowserLabsEnabled": false,
+  "CommandLineFlagSecurityWarningsEnabled": false,
+  "HomepageLocation": "http://qbit-neko:9087",
+  "RestoreOnStartup": 4,
+  "RestoreOnStartupURLs": ["http://qbit-neko:9087"],
+  "ProxySettings": {
+    "ProxyMode": "fixed_servers",
+    "ProxyServer": "neko-proxy:3128",
+    "ProxyBypassList": "qbit-neko"
+  },
+  "WebRtcIPHandling": "disable_non_proxied_udp",
+  "QuicAllowed": false,
+  "DnsOverHttpsMode": "off",
+  "URLAllowlist": [
+    "file:///home/neko/Downloads"
+  ],
+  "URLBlocklist": [
+    "file://*",
+    "chrome://policy",
+    "chrome://net-internals",
+    "chrome://inspect"
+  ],
+  "ExtensionInstallForcelist": [
+    "ddkjiahejlhfcafbddmgiahcphecmpfh;https://clients2.google.com/service/update2/crx",
+    "mnjggcdmjocbbbhaepdhchncahnbgone;https://clients2.google.com/service/update2/crx"
+  ],
+  "ExtensionInstallAllowlist": [
+    "ddkjiahejlhfcafbddmgiahcphecmpfh",
+    "mnjggcdmjocbbbhaepdhchncahnbgone"
+  ],
+  "ExtensionInstallBlocklist": [
+    "*"
+  ]
+}

@@ -1,0 +1,102 @@
+# Neko remote browser (Chromium) + standalone qBittorrent for guests.
+# - Browser traffic is forced through neko-proxy (squid), which denies all private/LAN destinations.
+#   Only qbit-neko is reachable directly (ProxyBypassList in chromium-policies.json).
+# - Downloads: /media/neko-downloads (browser/ = Chromium downloads + qbit watch folder, torrents/ = qbit save path).
+#   Shared via the existing filebrowser (user neko-guest, scope /neko-downloads).
+# - WebRTC: UDP/TCP mux on 52100, forwarded on the router by neko-upnp.
+# Vaultwarden item: neko-eva00 (NEKO_USER_PASSWORD, NEKO_ADMIN_PASSWORD, FILEBROWSER_GUEST_PASSWORD)
+services:
+  neko:
+    mem_limit: 3g
+    image: ghcr.io/m1k1o/neko/chromium:3.2.0
+    container_name: neko
+    restart: unless-stopped
+    shm_size: 2gb
+    ports:
+      - 8095:8080
+      - 52100:52100/udp
+      - 52100:52100/tcp
+    environment:
+      - TZ=Europe/Stockholm
+      - NEKO_DESKTOP_SCREEN=1920x1080@30
+      - NEKO_MEMBER_MULTIUSER_USER_PASSWORD=${NEKO_USER_PASSWORD}
+      - NEKO_MEMBER_MULTIUSER_ADMIN_PASSWORD=${NEKO_ADMIN_PASSWORD}
+      - NEKO_WEBRTC_UDPMUX=52100
+      - NEKO_WEBRTC_TCPMUX=52100
+      # NAT1TO1 unset: public IP is auto-detected at startup (LAN clients rely on router NAT loopback).
+      - NEKO_FILETRANSFER_ENABLED=true
+      - NEKO_FILETRANSFER_DIR=/home/neko/Downloads
+    volumes:
+      - /home/lestar/_volumes/neko/chromium:/home/neko/.config/chromium
+      - /media/neko-downloads:/home/neko/Downloads
+      - ./chromium-policies.json:/etc/chromium/policies/managed/policies.json:ro
+    networks:
+      neko:
+        ipv4_address: 192.168.250.10
+    depends_on:
+      - neko-proxy
+      - qbit-neko
+
+  neko-proxy:
+    mem_limit: 256m
+    image: ubuntu/squid:7.2-26.04
+    container_name: neko-proxy
+    restart: unless-stopped
+    volumes:
+      - ./squid.conf:/etc/squid/squid.conf:ro
+    networks:
+      - neko
+
+  qbit-neko:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+    image: qbittorrentofficial/qbittorrent-nox:5.3.1-1
+    container_name: qbit-neko
+    restart: unless-stopped
+    ports:
+      - 9087:9087
+      - 6891:6891/tcp
+      - 6891:6891/udp
+    environment:
+      - PGID=1000
+      - PUID=1000
+      - QBT_EULA=accept
+      - QBT_WEBUI_PORT=9087
+      - QBT_TORRENTING_PORT=6891
+      - TZ=Europe/Stockholm
+    tty: true
+    volumes:
+      - /home/lestar/_volumes/qbit-neko/config:/config
+      - /media/neko-downloads:/downloads
+    networks:
+      - neko
+
+  # Keeps router port-forwards (UPnP IGD) for WebRTC and the qbit-neko listen port alive.
+  neko-upnp:
+    mem_limit: 32m
+    image: alpine:3.25.0
+    container_name: neko-upnp
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - /bin/sh
+      - -c
+      - |
+        apk add --no-cache miniupnpc >/dev/null
+        while true; do
+          for m in "52100 UDP neko-webrtc" "52100 TCP neko-webrtc" "6891 TCP qbit-neko" "6891 UDP qbit-neko"; do
+            set -- $$m
+            upnpc -e "$$3" -a 192.168.0.237 "$$1" "$$1" "$$2" 7200 >/dev/null 2>&1 \
+              && echo "mapped $$1/$$2" || echo "FAILED to map $$1/$$2"
+          done
+          sleep 1800
+        done
+
+networks:
+  neko:
+    ipam:
+      config:
+        - subnet: 192.168.250.0/24
