@@ -79,27 +79,3 @@ services:
           done
           sleep 1800
         done
-
-  cross-seed:
-    mem_limit: 288m # peak 14d +25%
-    image: ghcr.io/cross-seed/cross-seed:6.13.9
-    container_name: cross-seed
-    # Must match qbit-9089 file ownership (PUID/PGID 1000) so hardlinks/injection work
-    user: "1000:1000"
-    restart: unless-stopped
-    ports:
-      - 2468:2468
-    environment:
-      # Vaultwarden item: torrent-clients-eva00
-      - CROSS_SEED_TORZNAB_URL=${CROSS_SEED_TORZNAB_URL}
-      - CROSS_SEED_QBIT_URL=${CROSS_SEED_QBIT_URL}
-    volumes:
-      - /home/lestar/_volumes/cross-seed:/config
-      # Templated config (no secrets) overlays the host copy.
-      - ./cross-seed.config.js:/config/config.js:ro
-      # Mirror qbit-9089's paths exactly so cross-seed can access client-reported save paths
-      - /media/downloads:/downloads
-      - /media:/media
-    command: daemon
-    depends_on:
-      - qbit-9089
