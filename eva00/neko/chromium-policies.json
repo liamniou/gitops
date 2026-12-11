@@ -23,7 +23,7 @@
   "CommandLineFlagSecurityWarningsEnabled": false,
   "HomepageLocation": "http://qbit-neko:9087",
   "RestoreOnStartup": 4,
-  "RestoreOnStartupURLs": ["http://qbit-neko:9087"],
+  "RestoreOnStartupURLs": ["http://qbit-neko:9087", "https://materialize.is/"],
   "ProxySettings": {
     "ProxyMode": "fixed_servers",
     "ProxyServer": "neko-proxy:3128",
