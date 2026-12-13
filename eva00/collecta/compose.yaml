@@ -1,6 +1,6 @@
 services:
   collecta:
-    mem_limit: 176m # peak 14d +25%
+    mem_limit: 1g # Camoufox render peak ~630m measured 2026-12-13 + headroom (176m OOM-killed the browser)
     # Built from github.com/liamniou/collecta.
     image: ghcr.io/liamniou/collecta:2026.12.13.21@sha256:538089d0fba0ef6eddabd4605646288405e6fc5a5b8515d4621541aca876ea6e
     container_name: collecta
