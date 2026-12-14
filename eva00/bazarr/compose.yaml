@@ -23,7 +23,7 @@ services:
   # Port not published: 8765 on the host is taken by omnara-gateway.
   ai-subtitle-translator:
     mem_limit: 512m
-    image: ghcr.io/lavx/ai-subtitle-translator:2.3.0
+    image: ghcr.io/lavx/ai-subtitle-translator:v2.4.0
     container_name: ai-subtitle-translator
     restart: unless-stopped
     environment:
