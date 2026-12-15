@@ -1,4 +1,4 @@
-# ebpf_exporter with the process-net program baked in (upstream's recommended
+# ebpf_exporter with the process-io program baked in (upstream's recommended
 # way to ship custom programs). amd64 only (-D__TARGET_ARCH_x86).
 FROM debian:bookworm-slim AS build
 
@@ -11,14 +11,14 @@ RUN apt-get update \
 # Only for the CO-RE vmlinux.h and examples/maps.bpf.h helpers.
 RUN git clone --depth 1 --branch "${EBPF_EXPORTER_REF}" https://github.com/cloudflare/ebpf_exporter /src
 
-COPY process-net.bpf.c /src/examples/
+COPY process-io.bpf.c /src/examples/
 RUN clang -mcpu=v3 -g -O2 -Wall -Werror -D__TARGET_ARCH_x86 \
         -I/src/include/x86 -I/src/examples \
-        -target bpf -c /src/examples/process-net.bpf.c -o /process-net.bpf.o
+        -target bpf -c /src/examples/process-io.bpf.c -o /process-io.bpf.o
 
 FROM ghcr.io/cloudflare/ebpf_exporter:v2.5.1
 
-COPY --from=build /process-net.bpf.o /config/
-COPY process-net.yaml /config/
+COPY --from=build /process-io.bpf.o /config/
+COPY process-io.yaml /config/
 
-CMD ["--config.dir=/config", "--config.names=process-net"]
+CMD ["--config.dir=/config", "--config.names=process-io"]

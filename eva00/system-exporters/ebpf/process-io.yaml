@@ -1,0 +1,87 @@
+metrics:
+  counters:
+    - name: process_network_bytes_total
+      help: Payload bytes sent/received by processes at the socket layer (TCP + UDP)
+      labels:
+        # Same naming as process-exporter's {{.Comm}} groups.
+        - name: groupname
+          size: 16
+          decoders:
+            - name: string
+        - name: direction
+          size: 1
+          decoders:
+            - name: uint
+            - name: static_map
+              static_map:
+                0: rx
+                1: tx
+        - name: proto
+          size: 1
+          decoders:
+            - name: uint
+            - name: static_map
+              static_map:
+                0: tcp
+                1: udp
+        - name: peer
+          size: 1
+          decoders:
+            - name: uint
+            - name: static_map
+              static_map:
+                0: local
+                1: docker
+                2: lan
+                3: internet
+    # Keyed by cgroup; the dashboard maps Docker scopes to container names.
+    - name: cgroup_network_bytes_total
+      help: Payload bytes sent/received at the socket layer (TCP + UDP), by cgroup
+      labels:
+        - name: cgroup
+          size: 8
+          decoders:
+            - name: uint
+            - name: cgroup
+        - name: direction
+          size: 8
+          decoders:
+            - name: uint
+            - name: static_map
+              static_map:
+                0: rx
+                1: tx
+        - name: peer
+          size: 8
+          decoders:
+            - name: uint
+            - name: static_map
+              static_map:
+                0: local
+                1: docker
+                2: lan
+                3: internet
+    - name: cgroup_file_bytes_total
+      help: Bytes read/written through ext4 and FUSE (mergerfs) files, by cgroup; reads include page-cache hits
+      labels:
+        - name: cgroup
+          size: 8
+          decoders:
+            - name: uint
+            - name: cgroup
+        - name: direction
+          size: 8
+          decoders:
+            - name: uint
+            - name: static_map
+              static_map:
+                0: read
+                1: write
+        - name: fs
+          size: 8
+          decoders:
+            - name: uint
+            - name: static_map
+              static_map:
+                0: ext4
+                1: mergerfs

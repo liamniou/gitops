@@ -83,14 +83,16 @@ services:
     volumes:
       - /dev:/dev:ro
 
-  # Per-process network traffic (eBPF socket hooks, see ebpf/process-net.bpf.c).
+  # Per-process / per-container network and file I/O (eBPF, see ebpf/process-io.bpf.c).
   ebpf-exporter:
     mem_limit: 96m
     build: ./ebpf
-    image: ebpf-exporter-process-net:local
+    image: ebpf-exporter-process-io:local
     container_name: ebpf-exporter
     restart: unless-stopped
     privileged: true
+    # Host cgroup namespace so cgroup ids resolve to /system.slice/docker-<id>.scope.
+    cgroup: host
     environment:
       # Disable OpenTelemetry trace export (defaults to localhost:4318).
       - OTEL_TRACES_EXPORTER=none

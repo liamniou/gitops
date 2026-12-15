@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: GPL-2.0
 //
-// Per-process network traffic for the "Full Node overview" Grafana dashboard.
+// Per-process and per-container I/O for the "Full Node overview" Grafana dashboard.
 //
-// Linux has no per-process network counters, so this counts the payload bytes
-// processes actually send/receive at the socket layer (TCP + UDP, IPv4 + IPv6).
-// Bytes are keyed by the thread-group leader's comm, which matches
-// process-exporter's "{{.Comm}}" groupname, and work the same for host
-// processes, bridge-networked and host-networked containers.
+// Network: Linux has no per-process network counters, so this counts the
+// payload bytes processes actually send/receive at the socket layer (TCP + UDP,
+// IPv4 + IPv6). Bytes are keyed both by the thread-group leader's comm (matches
+// process-exporter's "{{.Comm}}" groupname) and by cgroup (= Docker container),
+// and work the same for host processes, bridge- and host-networked containers.
+//
+// Files: bytes read/written through ext4 and FUSE (the mergerfs /media pool)
+// by cgroup. Hooking the filesystems' read_iter/write_iter attributes I/O to the
+// container that issued it; block-layer/cgroup io.stat would charge all /media
+// I/O to the mergerfs daemon instead. Page-cache hits count as reads; mmap I/O
+// is not seen.
 //
 // Hooks were chosen to load on any kernel >= 5.15: fentry/fexit are only used
 // on functions whose arguments we read have been stable for years, and the
@@ -36,6 +42,7 @@
 enum pn_direction { DIR_RX = 0, DIR_TX = 1 };
 enum pn_proto { PROTO_TCP = 0, PROTO_UDP = 1 };
 enum pn_peer { PEER_LOCAL = 0, PEER_DOCKER = 1, PEER_LAN = 2, PEER_INTERNET = 3 };
+enum pn_fs { FS_EXT4 = 0, FS_FUSE = 1 };
 
 struct key_t {
     char comm[16];
@@ -50,6 +57,34 @@ struct {
     __type(key, struct key_t);
     __type(value, u64);
 } process_network_bytes_total SEC(".maps");
+
+// u64 fields only, so the keys have no padding for ebpf_exporter to decode.
+struct cgroup_net_key_t {
+    u64 cgroup_id;
+    u64 direction;
+    u64 peer;
+};
+
+struct cgroup_file_key_t {
+    u64 cgroup_id;
+    u64 direction;
+    u64 fs;
+};
+
+// LRU: containers get a new cgroup on every recreate, so stale ones age out.
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 16384);
+    __type(key, struct cgroup_net_key_t);
+    __type(value, u64);
+} cgroup_network_bytes_total SEC(".maps");
+
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 16384);
+    __type(key, struct cgroup_file_key_t);
+    __type(value, u64);
+} cgroup_file_bytes_total SEC(".maps");
 
 // Per-thread state for the tcp_recvmsg call in progress; see tcp_cleanup_rbuf.
 struct tcp_rx_state {
@@ -161,6 +196,11 @@ static __always_inline int account(u64 bytes, u8 direction, u8 proto, u8 peer)
     struct task_struct *task = (struct task_struct *) bpf_get_current_task();
     struct task_struct *leader = BPF_CORE_READ(task, group_leader);
     struct key_t key = {};
+    struct cgroup_net_key_t cg_key = {
+        .cgroup_id = bpf_get_current_cgroup_id(),
+        .direction = direction,
+        .peer = peer,
+    };
 
     bpf_probe_read_kernel_str(&key.comm, sizeof(key.comm), &leader->comm);
     key.direction = direction;
@@ -168,6 +208,22 @@ static __always_inline int account(u64 bytes, u8 direction, u8 proto, u8 peer)
     key.peer = peer;
 
     increment_map(&process_network_bytes_total, &key, bytes);
+    increment_map(&cgroup_network_bytes_total, &cg_key, bytes);
+    return 0;
+}
+
+static __always_inline int account_file(long bytes, u8 direction, u8 fs)
+{
+    struct cgroup_file_key_t key = {
+        .cgroup_id = bpf_get_current_cgroup_id(),
+        .direction = direction,
+        .fs = fs,
+    };
+
+    if (bytes <= 0)
+        return 0;
+
+    increment_map(&cgroup_file_bytes_total, &key, bytes);
     return 0;
 }
 
@@ -257,6 +313,32 @@ int BPF_PROG(skb_consume_udp_entry, struct sock *sk, struct sk_buff *skb, int le
     if (len <= 0)
         return 0;
     return account(len, DIR_RX, PROTO_UDP, classify_skb_src(skb));
+}
+
+// File I/O. Overlay (container rootfs) calls into ext4 in the caller's context,
+// so it is counted once; mergerfs' own ext4 I/O lands on its media.mount cgroup.
+SEC("fexit/ext4_file_read_iter")
+int BPF_PROG(ext4_file_read_iter_exit, struct kiocb *iocb, struct iov_iter *to, ssize_t ret)
+{
+    return account_file(ret, DIR_RX, FS_EXT4);
+}
+
+SEC("fexit/ext4_file_write_iter")
+int BPF_PROG(ext4_file_write_iter_exit, struct kiocb *iocb, struct iov_iter *from, ssize_t ret)
+{
+    return account_file(ret, DIR_TX, FS_EXT4);
+}
+
+SEC("fexit/fuse_file_read_iter")
+int BPF_PROG(fuse_file_read_iter_exit, struct kiocb *iocb, struct iov_iter *to, ssize_t ret)
+{
+    return account_file(ret, DIR_RX, FS_FUSE);
+}
+
+SEC("fexit/fuse_file_write_iter")
+int BPF_PROG(fuse_file_write_iter_exit, struct kiocb *iocb, struct iov_iter *from, ssize_t ret)
+{
+    return account_file(ret, DIR_TX, FS_FUSE);
 }
 
 char LICENSE[] SEC("license") = "GPL";
