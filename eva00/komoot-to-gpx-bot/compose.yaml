@@ -1,7 +1,7 @@
 services:
   komoot-to-gpx-bot:
     mem_limit: 64m
-    image: ghcr.io/liamniou/komoot-to-gpx-bot:2026.12.7.5@sha256:bb1c5d8befc96160ecf5ada88561dda32f37ebd68f3672b485803d1354722a02
+    image: ghcr.io/liamniou/komoot-to-gpx-bot:2026.12.14.7@sha256:9e4cf95c3cf87200f9135ac59d7ab9c0b3b96d67de990e8aeb94d56f461de933
     container_name: komoot-to-gpx-bot
     restart: unless-stopped
     environment:
