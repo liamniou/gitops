@@ -1,0 +1,36 @@
+metrics:
+  counters:
+    - name: process_network_bytes_total
+      help: Payload bytes sent/received by processes at the socket layer (TCP + UDP)
+      labels:
+        # Same naming as process-exporter's {{.Comm}} groups.
+        - name: groupname
+          size: 16
+          decoders:
+            - name: string
+        - name: direction
+          size: 1
+          decoders:
+            - name: uint
+            - name: static_map
+              static_map:
+                0: rx
+                1: tx
+        - name: proto
+          size: 1
+          decoders:
+            - name: uint
+            - name: static_map
+              static_map:
+                0: tcp
+                1: udp
+        - name: peer
+          size: 1
+          decoders:
+            - name: uint
+            - name: static_map
+              static_map:
+                0: local
+                1: docker
+                2: lan
+                3: internet

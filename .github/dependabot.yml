@@ -520,6 +520,19 @@ updates:
     labels:
       - "dependencies"
       - "docker"
+  - package-ecosystem: "docker"
+    assignees:
+      - "liamniou"
+    directory: "/eva00/system-exporters/ebpf/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps(ebpf-exporter)"
+    labels:
+      - "dependencies"
+      - "docker"
   - package-ecosystem: "docker-compose"
     assignees:
       - "liamniou"

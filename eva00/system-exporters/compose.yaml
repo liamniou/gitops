@@ -1,11 +1,15 @@
 services:
   # Node Exporter - System metrics (CPU, RAM, disk, network)
   # dex migrated to gitops/eva00/dex-exporter
+  # Host network/PID namespaces: /proc/net/dev is per-netns, so without them
+  # only the container's own eth0 was collected instead of the host NICs.
   node-exporter:
     mem_limit: 64m # peak 14d +25%
     image: prom/node-exporter:v1.13.1
     container_name: node-exporter
     restart: unless-stopped
+    network_mode: host
+    pid: host
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
@@ -15,8 +19,9 @@ services:
       - '--path.rootfs=/rootfs'
       - '--path.sysfs=/host/sys'
       - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
-    ports:
-      - 9100:9100
+      # Skip the ~100 Docker veth/bridge interfaces.
+      - '--collector.netdev.device-exclude=^(veth.+|br-.+|docker0)$$'
+      - '--collector.netclass.ignored-devices=^(veth.+|br-.+|docker0)$$'
 
   # Cadvisor - Container resource metrics
   cadvisor:
@@ -70,10 +75,27 @@ services:
     container_name: smartctl-exporter
     restart: unless-stopped
     privileged: true
+    # The image runs as nobody, which can't open /dev/sd* or /dev/nvme*, so
+    # every smartctl call failed and only smartctl_devices was exported.
+    user: root
     ports:
       - 9633:9633
     volumes:
       - /dev:/dev:ro
+
+  # Per-process network traffic (eBPF socket hooks, see ebpf/process-net.bpf.c).
+  ebpf-exporter:
+    mem_limit: 96m
+    build: ./ebpf
+    image: ebpf-exporter-process-net:local
+    container_name: ebpf-exporter
+    restart: unless-stopped
+    privileged: true
+    environment:
+      # Disable OpenTelemetry trace export (defaults to localhost:4318).
+      - OTEL_TRACES_EXPORTER=none
+    ports:
+      - 9435:9435
 
   exportarr_prowlarr:
     mem_limit: 64m # peak 14d +25%
