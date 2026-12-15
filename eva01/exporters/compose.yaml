@@ -1,9 +1,13 @@
 services:
+  # Host network/PID namespaces: /proc/net/dev is per-netns, so without them
+  # only the container's own eth0 was collected instead of the host NICs.
   node-exporter:
     mem_limit: 64m
     image: prom/node-exporter:v1.13.1
     container_name: node-exporter
     restart: unless-stopped
+    network_mode: host
+    pid: host
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
@@ -13,8 +17,9 @@ services:
       - "--path.rootfs=/rootfs"
       - "--path.sysfs=/host/sys"
       - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
-    ports:
-      - "9100:9100"
+      # Skip the Docker veth/bridge interfaces.
+      - "--collector.netdev.device-exclude=^(veth.+|br-.+|docker0)$$"
+      - "--collector.netclass.ignored-devices=^(veth.+|br-.+|docker0)$$"
 
   cadvisor:
     mem_limit: 112m # peak 7d +20%
