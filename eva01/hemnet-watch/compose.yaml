@@ -7,7 +7,7 @@
 services:
   hemnet-watch:
     # Built from github.com/liamniou/hemnet_parser_bot.
-    image: ghcr.io/liamniou/hemnet_parser_bot:2026.11.29.40@sha256:b9352af302d469b248be732e76fa0cf3d2f1ac0a42c9c986d941885a283a6a51
+    image: ghcr.io/liamniou/hemnet_parser_bot:2026.12.16.42@sha256:823b21292017e12f4abd79061aa22c0eebb209cb5fe8adf0bc93c29ae2569cb2
     container_name: hemnet-watch
     restart: unless-stopped
     mem_limit: 512m
