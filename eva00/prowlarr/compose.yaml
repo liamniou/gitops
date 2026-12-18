@@ -24,3 +24,5 @@ services:
     volumes:
       - /home/lestar/_volumes/prowlarr/configs:/config
       - ./baravik.yml:/config/Definitions/Custom/baravik.yml:ro
+      # Overrides the bundled TeamHD definition to add the "Add RUS to title" option other RU trackers have.
+      - ./teamhd.yml:/config/Definitions/Custom/teamhd.yml:ro
