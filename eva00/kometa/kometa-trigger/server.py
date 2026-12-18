@@ -72,7 +72,7 @@ BUSY_POLL_SECONDS = 30
 RUN_TIMEOUT = 3600
 MAX_BODY = 4 * 1024 * 1024
 
-COLLECTION_RE = re.compile(r"^\|\s*(.+?) Collection in .+?\s*\|$")
+COLLECTION_RE = re.compile(r"^\|\s*(.+?) Collection in (.+?)\s*\|$")
 CHANGE_RE = re.compile(r"\b(\d+) \w+ (Added|Removed)\b")
 
 
@@ -109,7 +109,8 @@ def docker(method, path, body=None, timeout=30, raw=False):
     finally:
         conn.close()
     if resp.status >= 300:
-        raise RuntimeError(f"Docker API {method} {path}: HTTP {resp.status} {data[:200].decode(errors='replace').strip()}")
+        detail = data[:200].decode(errors="replace").strip()
+        raise RuntimeError(f"Docker API {method} {path}: HTTP {resp.status} {detail}")
     if raw:
         return data
     return json.loads(data) if data else None
@@ -224,13 +225,13 @@ class Debouncer:
 
 
 def summarize(output):
-    """Best-effort ["<collection> +added/-removed", ...] from Kometa's console output."""
+    """Best-effort ["<library>: <collection> +added/-removed", ...] from Kometa's console output."""
     changes, current = {}, None
     for line in output.splitlines():
         line = line.strip()
         header = COLLECTION_RE.match(line)
         if header:
-            current = header.group(1)
+            current = f"{header.group(2)}: {header.group(1)}"
             continue
         for count, action in CHANGE_RE.findall(line) if current else []:
             added, removed = changes.get(current, (0, 0))
