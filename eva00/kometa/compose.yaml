@@ -34,6 +34,41 @@ services:
       # Uses ';' so Kometa still runs (with the last good files) if the refresh fails.
       ofelia.job-exec.kometa-sync.command: "sh -c 'python3 /config/scripts/gen_overseerr_requests.py; python3 kometa.py --run'"
 
+  # Webhook receiver for the "Kometa requests" connections in Radarr, Radarr-ru, Sonarr and
+  # Sonarr-ru: when an Overseerr-requested title is imported it regenerates the
+  # overseerr-*-requests.yml files and runs Kometa for just those collections
+  # (docker exec into `kometa`). See kometa-trigger/server.py.
+  kometa-trigger:
+    mem_limit: 64m
+    image: python:3.15.3-alpine3.25
+    container_name: kometa-trigger
+    command: ["python3", "/app/server.py"]
+    restart: unless-stopped
+    environment:
+      - OVERSEERR_URL=http://192.168.0.237:5055
+      - OVERSEERR_API_KEY=${OVERSEERR_API_KEY} # injected by doco-cd from Vaultwarden item "kometa"
+      # Basic-auth password the *arr connections send (any username).
+      - TRIGGER_TOKEN=${KOMETA_TRIGGER_TOKEN} # injected by doco-cd from Vaultwarden item "kometa"
+      - DEBOUNCE_SECONDS=180 # gives Plex time to scan the import; a season pack becomes one run
+    ports:
+      - "192.168.0.237:5056:5056" # LAN IP only; the *arrs call http://192.168.0.237:5056/webhook
+    volumes:
+      - ./kometa-trigger:/app:ro
+      # Docker socket (= root on the host) to exec into kometa: keep TRIGGER_TOKEN set.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # meta.log activity reveals runs of Kometa's built-in scheduler (to avoid overlapping).
+      - /home/lestar/_volumes/kometa/config/logs:/kometa-logs:ro
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5056/health', timeout=5)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+
   # Camoufox (stealth Firefox) behind a FlareSolverr-compatible API (POST /v1).
   # Internal only (no published port); the browser starts on demand and closes when idle.
   camoufox-proxy:
