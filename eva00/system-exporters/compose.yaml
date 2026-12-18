@@ -128,8 +128,46 @@ services:
       - PORT=8245
       - URL=http://192.168.0.237:6767
       - API_KEY=${BAZARR_API_KEY}
-      # Skip the per-episode subtitle walk (slow); missing totals still come
-      # from Bazarr's cheap badges endpoint.
-      - DISABLE_EPISODE_METRICS=true
+      # ENABLE_ADDITIONAL_METRICS is left off, so bazarr_* missing/wanted totals
+      # cover MOVIES only (the episode walk would also count unmonitored
+      # episodes). Bazarr's own Wanted counts come from bazarr_badges_exporter.
     command:
       - bazarr
+
+  # Bazarr "Wanted" counters (monitored episodes/movies missing subtitles) from
+  # /api/badges -> bazarr_wanted_episodes / bazarr_wanted_movies.
+  # Alloy scrapes /probe?module=bazarr&target=http://192.168.0.237:6767/api/badges.
+  bazarr_badges_exporter:
+    mem_limit: 32m
+    image: prometheuscommunity/json-exporter:v0.8.0
+    container_name: bazarr_badges_exporter
+    restart: unless-stopped
+    ports:
+      # Bound to the docker0 gateway (Alloy's host.docker.internal) only: /probe
+      # sends the API key to any ?target=, so it must not be reachable from the LAN.
+      - 192.168.1.1:7979:7979
+    command:
+      - --config.file=/etc/json_exporter/config.yml
+      # INFO logs dump the whole config (incl. the API key header) into Loki.
+      - --log.level=warn
+    configs:
+      - source: bazarr-badges
+        target: /etc/json_exporter/config.yml
+
+configs:
+  bazarr-badges:
+    content: |
+      modules:
+        bazarr:
+          headers:
+            # Vaultwarden item: system-exporters-eva00 (BAZARR_API_KEY)
+            X-API-KEY: ${BAZARR_API_KEY}
+          metrics:
+            - name: bazarr_wanted_episodes
+              help: Monitored episodes in Bazarr's Wanted list (missing subtitles)
+              path: '{ .episodes }'
+              valuetype: gauge
+            - name: bazarr_wanted_movies
+              help: Monitored movies in Bazarr's Wanted list (missing subtitles)
+              path: '{ .movies }'
+              valuetype: gauge
