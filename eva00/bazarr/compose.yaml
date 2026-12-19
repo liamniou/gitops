@@ -1,6 +1,11 @@
 services:
   bazarr:
     mem_limit: 6416m # peak 7d +20%
+    # Keep ffsubsync/ffmpeg from starving Plex (19 Dec 2026: 4 parallel syncs saturated sdd).
+    cpus: 2
+    # io weight only takes effect with the BFQ I/O scheduler; disks currently use mq-deadline.
+    blkio_config:
+      weight: 100
     # Bazarr+ fork (drop-in for upstream). Revert: image linuxserver/bazarr:1.6.2 and restore
     # /home/lestar/_volumes/bazarr/config-backup-20261210-155819 (upstream can't read the PBKDF2 password hash).
     # FlareSolverr for Provider Hub plugins: http://192.168.0.237:8191/v1 (prowlarr stack)
