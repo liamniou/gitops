@@ -1,7 +1,7 @@
 services:
   navidrome:
     mem_limit: 512m # idle ~30MB; library scans peak >230MB (OOM-looped at 240m)
-    image: deluan/navidrome:0.64.2
+    image: deluan/navidrome:0.65.0
     container_name: navidrome
     ports:
       - "4533:4533"
