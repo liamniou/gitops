@@ -3,7 +3,7 @@ services:
   qbit-exporter-9088:
     mem_limit: 112m # peak 14d +25%
     # Built from github.com/liamniou/qbittorrent-exporter.
-    image: ghcr.io/liamniou/qbittorrent-exporter:2026.12.3.3@sha256:760280a0ab8dae026974e29a24b13888be4f249c4cf948d09c7ae305cd2443cb
+    image: ghcr.io/liamniou/qbittorrent-exporter:2026.12.14.4@sha256:57b6344b0e7433ed7a5c5fb118df9292543b66feeed8e3052d6047e1e6db1194
     container_name: qbit-exporter-9088
     restart: unless-stopped
     environment:
@@ -24,7 +24,7 @@ services:
   # Exporter for qbit-9089 (No DHT)
   qbit-exporter-9089:
     mem_limit: 176m # peak 14d +25%
-    image: ghcr.io/liamniou/qbittorrent-exporter:2026.12.3.3@sha256:760280a0ab8dae026974e29a24b13888be4f249c4cf948d09c7ae305cd2443cb
+    image: ghcr.io/liamniou/qbittorrent-exporter:2026.12.14.4@sha256:57b6344b0e7433ed7a5c5fb118df9292543b66feeed8e3052d6047e1e6db1194
     container_name: qbit-exporter-9089
     restart: unless-stopped
     environment:
