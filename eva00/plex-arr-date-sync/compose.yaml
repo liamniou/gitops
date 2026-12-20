@@ -2,7 +2,7 @@ services:
   plex-arr-date-sync:
     mem_limit: 80m # peak 14d +25%
     # Built from github.com/liamniou/plex-arr-date-sync.
-    image: ghcr.io/liamniou/plex-arr-date-sync:2026.12.20.5@sha256:f0a08cc617577d45c436767186e9104c7c5251474f762b9e5c7a86a6722cf1a3
+    image: ghcr.io/liamniou/plex-arr-date-sync:2026.12.20.6@sha256:d0d0aba2ae48875cd59e15bbfb2af4c7bf34e0dc4adeceafe4d30c1890faef81
     container_name: plex-arr-date-sync
     restart: unless-stopped
     environment:
@@ -23,7 +23,8 @@ services:
       - /home/lestar/_volumes/plex-arr-date-sync:/data
     labels:
       # Scheduled by the shared Ofelia container (eva00/ofelia) which runs
-      # with `daemon --docker` and reads these labels.
+      # with `daemon --docker` and reads these labels at startup only
+      # (`docker restart ofelia-scheduler` after adding or changing a job label).
       ofelia.enabled: "true"
       ofelia.job-exec.plex-arr-date-sync.schedule: "@daily"
       ofelia.job-exec.plex-arr-date-sync.command: "python3 /app/sync.py"
