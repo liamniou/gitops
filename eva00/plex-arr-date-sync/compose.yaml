@@ -2,7 +2,7 @@ services:
   plex-arr-date-sync:
     mem_limit: 80m # peak 14d +25%
     # Built from github.com/liamniou/plex-arr-date-sync.
-    image: ghcr.io/liamniou/plex-arr-date-sync:2026.12.3.4@sha256:7c04dfe947635cce1c0aacaab543a623cea1847c819eb8c656a58f3260963305
+    image: ghcr.io/liamniou/plex-arr-date-sync:2026.12.20.5@sha256:f0a08cc617577d45c436767186e9104c7c5251474f762b9e5c7a86a6722cf1a3
     container_name: plex-arr-date-sync
     restart: unless-stopped
     environment:
@@ -18,9 +18,18 @@ services:
       PLEX_TOKEN: ${PLEX_TOKEN}
       RADARR_API_KEY: ${RADARR_API_KEY}
       SONARR_API_KEY: ${SONARR_API_KEY}
+    volumes:
+      # bump_collections.py state: items each Plex collection has had (/data/collection-bump-state.json).
+      - /home/lestar/_volumes/plex-arr-date-sync:/data
     labels:
       # Scheduled by the shared Ofelia container (eva00/ofelia) which runs
       # with `daemon --docker` and reads these labels.
       ofelia.enabled: "true"
       ofelia.job-exec.plex-arr-date-sync.schedule: "@daily"
       ofelia.job-exec.plex-arr-date-sync.command: "python3 /app/sync.py"
+      # Moves a Films collection that gained a new movie to the top of the collection
+      # rows on Home / Recommended (right below the built-in rows).
+      # Ofelia cron is seconds-first: hourly at :30.
+      ofelia.job-exec.plex-collection-bump.schedule: "0 30 * * * *"
+      ofelia.job-exec.plex-collection-bump.command: "python3 /app/bump_collections.py"
+      ofelia.job-exec.plex-collection-bump.no-overlap: "true"
