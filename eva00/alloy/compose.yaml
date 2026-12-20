@@ -16,6 +16,8 @@ services:
       - /home/lestar/_volumes/alloy/data:/var/lib/alloy/data
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      # Plex writes transcoder errors to its own log files, not to stdout
+      - "/home/lestar/_volumes/plex/config/Library/Application Support/Plex Media Server/Logs:/plex-logs:ro"
     ports:
       - "12345:12345"
     extra_hosts:

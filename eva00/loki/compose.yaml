@@ -10,4 +10,6 @@ services:
     volumes:
       - /home/lestar/_volumes/loki/data:/loki
       - ./loki-config.yaml:/etc/loki/local-config.yaml:ro
+      # Ruler alert rules; 'fake' is the tenant when auth_enabled is false
+      - ./rules:/etc/loki/rules/fake:ro
     command: -config.file=/etc/loki/local-config.yaml

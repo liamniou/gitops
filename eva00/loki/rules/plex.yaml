@@ -1,0 +1,16 @@
+groups:
+  - name: plex-logs
+    interval: 1m
+    rules:
+      # Plex has no decode-error metric, so count matching log lines (tailed by Alloy
+      # from "Plex Media Server.log") and alert on the rate of that counter.
+      - alert: PlexDecodeErrorBurst
+        expr: |
+          sum(count_over_time({job="plex_logs"} |~ "Error submitting packet to decoder|Invalid data found" [5m])) > 100
+        for: 0m
+        labels:
+          severity: warning
+          server: 237-server
+        annotations:
+          summary: "Plex is logging a burst of decode errors"
+          description: "Plex logged {{ $value }} decode errors in 5 minutes. A file being played is probably broken (check Plex Media Server.log for the session)."

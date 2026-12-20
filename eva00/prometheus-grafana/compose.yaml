@@ -10,6 +10,7 @@ services:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--web.enable-remote-write-receiver'
       - '--web.enable-admin-api'
+      - '--web.enable-lifecycle'
       - '--storage.tsdb.path=/prometheus'
       - '--storage.tsdb.retention.time=14d'
     ports:

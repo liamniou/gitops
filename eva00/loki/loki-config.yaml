@@ -35,6 +35,16 @@ schema_config:
         prefix: index_
         period: 24h
 
+ruler:
+  storage:
+    type: local
+    local:
+      directory: /etc/loki/rules
+  rule_path: /tmp/loki/rules-temp
+  alertmanager_url: http://192.168.0.237:9093
+  enable_api: true
+  evaluation_interval: 1m
+
 frontend:
   encoding: protobuf
 
