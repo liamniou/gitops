@@ -1,6 +1,6 @@
 services:
   sonarr:
-    mem_limit: 544m # peak 14d +25%
+    mem_limit: 1g # was 544m (peak 14d +25%); qPanel upgrade checks' interactive searches keep results in memory for 30 min
     container_name: sonarr
     environment:
       - PUID=1000
