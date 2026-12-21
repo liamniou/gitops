@@ -62,7 +62,7 @@ services:
   # Keeps the router port-forward (UPnP IGD) for the qbit-9088 listen port alive.
   torrent-upnp:
     mem_limit: 32m
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     container_name: torrent-upnp
     restart: unless-stopped
     network_mode: host
