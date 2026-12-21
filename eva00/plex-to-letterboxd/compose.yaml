@@ -8,7 +8,7 @@ services:
   plex-to-letterboxd:
     mem_limit: 2608m # peak 14d +25%
     # Built from github.com/liamniou/plex-to-letterboxd.
-    image: ghcr.io/liamniou/plex-to-letterboxd:2026.12.3.15@sha256:1e789e32cd60623ddac721d204065b70caddbfbf46bc2072490b4033edb8c06a
+    image: ghcr.io/liamniou/plex-to-letterboxd:2026.12.14.21@sha256:a8d58c23065312687018e93177d6d85a8f68d7064d79b8b724bf20b298e3a1f3
     container_name: plex-to-letterboxd
     restart: unless-stopped
     ports:
