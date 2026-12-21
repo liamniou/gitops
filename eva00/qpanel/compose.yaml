@@ -2,7 +2,7 @@ services:
   qpanel:
     mem_limit: 320m # 220m after 10h with upgrade checks, measured 2026-12-21, +45%
     # Built by GitHub Actions in github.com/liamniou/qpanel (docker-multiarch workflow).
-    image: ghcr.io/liamniou/qpanel:2026.12.21.23@sha256:794c8e3c283616158d4f85022c70f1df3c7c8d65235e9c8476a2db75ad96489b
+    image: ghcr.io/liamniou/qpanel:2026.12.21.24@sha256:ae211e9b3595a8fc1fc24b0e176a06f87230ccd8ab9092d33dca1a03455bb834
     container_name: qpanel
     ports:
       - "8081:5001"
