@@ -1,6 +1,6 @@
 services:
   radarr:
-    mem_limit: 1136m # peak 14d +25%
+    mem_limit: 3g # raised: OutOfMemoryException at 1136m
     container_name: radarr
     environment:
       - PUID=1000
