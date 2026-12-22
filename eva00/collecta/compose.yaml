@@ -2,11 +2,11 @@ services:
   collecta:
     mem_limit: 1g # Camoufox render peak ~630m measured 2026-12-13 + headroom (176m OOM-killed the browser)
     # Built from github.com/liamniou/collecta.
-    image: ghcr.io/liamniou/collecta:2026.12.15.25@sha256:c5003d7828b64341eb0a166fcf1e87a155bbb7593459eaa78e961ed7bf3fb8f3
+    image: ghcr.io/liamniou/collecta:2026.12.22.26@sha256:a03c3f29c9851880371bd6f9c997dbca22c6ba2a9c1b0f5b9fd19c079b908dde
     container_name: collecta
     environment:
       LLM_BASE_URL: http://192.168.0.237:4141/v1
-      LLM_MODEL: gemini-3.8-flash
+      LLM_MODEL: claude-haiku-5.5
       WHISPER_ASR_URL: http://192.168.0.237:9000
       RADARR_URL: http://192.168.0.237:7878
       RADARR_WEB_URL: https://radarr.tokyo3.eu

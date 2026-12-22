@@ -21,7 +21,7 @@ services:
       WEEK_OFFSETS: "0,1"
       RUN_AT: "06:00"
       LLM_BASE_URL: http://192.168.0.237:4141/v1
-      LLM_MODEL: gemini-3.8-flash
+      LLM_MODEL: claude-haiku-5.5
       LLM_CONCURRENCY: "4"
     volumes:
       - /home/lestar/_volumes/hellofresh-menu/site:/site
