@@ -5,7 +5,7 @@
 services:
   hellofresh-menu:
     # Built from github.com/liamniou/hellofresh-menu.
-    image: ghcr.io/liamniou/hellofresh-menu:2026.12.2.1@sha256:f3f82d1373afc16ff2ec4b8ac64b9c7c813aea2510e9bd44b2ba7b09d307582f
+    image: ghcr.io/liamniou/hellofresh-menu:2026.12.22.2@sha256:25a22ed4659775986e9934a05235e1f3807d42513065385100b851754c76c557
     container_name: hellofresh-menu
     restart: unless-stopped
     mem_limit: 2g
