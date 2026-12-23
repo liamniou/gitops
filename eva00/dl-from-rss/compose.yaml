@@ -14,7 +14,7 @@ services:
 
   checker:
     mem_limit: 64m
-    image: ghcr.io/liamniou/dl-yt-from-rss-bot-checker:2026.10.23.2@sha256:dc842dee2bac252962fc709d018897b61354750c2dc98607abe67147fee73f3e
+    image: ghcr.io/liamniou/dl-yt-from-rss-bot-checker:2026.12.21.4@sha256:e928707bc01cd67e3320aac0ed96fe0b702b5ef6dfb8d21838f95fa128415bb5
     container_name: dl-from-rss-checker
     restart: unless-stopped
     network_mode: host
