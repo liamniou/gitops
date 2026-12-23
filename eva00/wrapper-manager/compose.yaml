@@ -2,7 +2,7 @@ services:
   wrapper-manager:
     mem_limit: 256m # initial estimate, retune after 7d
     # Built from github.com/liamniou/wrapper-manager (fork of WorldObservationLog/wrapper-manager).
-    image: ghcr.io/liamniou/wrapper-manager:2026.12.3.4@sha256:cfe49d365f5599f6c64eccaa98bead192422fc6e9c8a9505d4c3d490df607eea
+    image: ghcr.io/liamniou/wrapper-manager:2026.12.23.6@sha256:3b09955f84606c4557b5736bf2a2e5ebb8142e4d1e31967aa0bb58607d14ae72
     container_name: wrapper-manager
     restart: unless-stopped
     command: ["--host", "0.0.0.0", "--port", "8080", "--mirror", "false"]
