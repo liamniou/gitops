@@ -2,7 +2,7 @@ services:
   amusic-web:
     mem_limit: 1g # initial estimate (rips + ffmpeg conversions), retune after 7d
     # Built from github.com/liamniou/amusic-web (bundles liamniou/AppleMusicDecrypt v2 as a submodule).
-    image: ghcr.io/liamniou/amusic-web:2026.12.3.3@sha256:b05ea75726172c8c8bbfd04d6b37481ed8d80e91eefeef3ca00fad5bc047550f
+    image: ghcr.io/liamniou/amusic-web:2026.12.23.5@sha256:8fc12ae733924d511113bac7a5943013b63051d741f0586a6316d11a7e87bc29
     container_name: amusic-web
     restart: unless-stopped
     # Matches ownership of /media/downloads/music so Navidrome and the scripts can manage the files
