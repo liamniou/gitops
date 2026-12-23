@@ -1,6 +1,6 @@
 services:
   grafana-screenshot:
-    image: ghcr.io/liamniou/grafana-screenshot:2026.12.14.5@sha256:2c7b940d4a7fb5448679854401a45769f5f06a40ab8e77d4ea4d96f8cf07b5af
+    image: ghcr.io/liamniou/grafana-screenshot:2026.12.23.7@sha256:bdfd89c7ee78205c80b03c6302aeafc61f3b7785066bd9afb163ca486c493dc7
     container_name: grafana-screenshot
     restart: unless-stopped
     # Reap Chromium children left behind when Playwright screenshots time out.
