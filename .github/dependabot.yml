@@ -572,6 +572,10 @@ updates:
     labels:
       - "dependencies"
       - "docker"
+    ignore:
+      # A new Postgres major can't read the old data folder: dump and restore by hand.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "docker-compose"
     assignees:
       - "liamniou"
@@ -910,6 +914,10 @@ updates:
     labels:
       - "dependencies"
       - "docker"
+    ignore:
+      # A new Postgres major can't read the old data folder: dump and restore by hand.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "docker-compose"
     assignees:
       - "liamniou"
