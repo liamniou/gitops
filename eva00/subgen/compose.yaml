@@ -1,7 +1,7 @@
 services:
   subgen:
     mem_limit: 9040m # peak 14d +25%
-    image: mccloud/subgen:latest@sha256:2841515a3b409677669f0a10d77d49160bffb8111db91640fb33a4db06b3396c
+    image: mccloud/subgen:latest@sha256:ef98e8dc44054d7efcd89cf56e52e771a782885cd3a71573483e68e1dcf94dda
     container_name: subgen
     restart: unless-stopped
     tty: true
