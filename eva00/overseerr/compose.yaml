@@ -1,7 +1,7 @@
 services:
   overseerr:
     mem_limit: 400m # peak 7d +20%
-    image: ghcr.io/liamniou/overseerr:2026.12.3.5@sha256:21871189ba2c039a58d2d76c524efe41b0324ffc06cd8a2152589acb495ecc26
+    image: ghcr.io/liamniou/overseerr:2026.12.23.6@sha256:211c2f1f0b8d0ef12f7c4810698451f542ad1350a53bc304015f7265cdcb36a5
     container_name: overseerr
     restart: unless-stopped
     environment:
