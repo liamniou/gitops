@@ -32,7 +32,7 @@ services:
   tautulli_buffer_exporter:
     mem_limit: 64m # peak 14d +25%
     # Built from github.com/liamniou/tautulli-buffer-exporter.
-    image: ghcr.io/liamniou/tautulli-buffer-exporter:2026.12.3.3@sha256:abb113e3a6cfef26aa7527ff2973b53c0ea52716de1973aadf047b43469e12c2
+    image: ghcr.io/liamniou/tautulli-buffer-exporter:2026.12.23.4@sha256:46b811975f00cb9107f343b0a3295d38ae7be4a849e0dc943064e7997f01ff04
     container_name: tautulli_buffer_exporter
     restart: unless-stopped
     network_mode: host
