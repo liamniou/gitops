@@ -1,6 +1,6 @@
 services:
   crowbarr:
-    image: ghcr.io/amanofvaly/crowbarr:latest-cuda@sha256:b82d50ed48e56fe638d93d76811f2593f47de921251e7cd02665e5c6a6469140
+    image: ghcr.io/amanofvaly/crowbarr:latest-cuda@sha256:b372507e9f66d07a1db2082df3e88ac9a95cb12057394e44b7e347b219c363dd
     container_name: crowbarr
     profiles: ["disabled"]  # was not running at migration time; remove to enable
     restart: unless-stopped
