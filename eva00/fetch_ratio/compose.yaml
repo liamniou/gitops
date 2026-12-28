@@ -1,7 +1,7 @@
 services:
   fetch_ratio:
     mem_limit: 80m # peak 7d +20%
-    image: ghcr.io/liamniou/fetch_ratio:2026.10.23.3@sha256:a8670e001b600cb0510447ca6cd4da2385162682dc45a2ce95b6dea99db00c0d
+    image: ghcr.io/liamniou/fetch_ratio:2026.12.23.7@sha256:aad61095c1fd0cda53ebf7560eb61f3db34c6ad6cb2c91a29ba4502c08928b65
     container_name: fetch_ratio
     restart: unless-stopped
     ports:
