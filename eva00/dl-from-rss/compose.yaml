@@ -1,7 +1,7 @@
 services:
   bot:
     mem_limit: 112m # peak 7d +20%
-    image: ghcr.io/liamniou/dl-yt-from-rss-bot-bot:2026.10.23.2@sha256:5c2b266028c2138c3ea4e1870adb97f1d3bb49778b231060394ac16f0cc240f7
+    image: ghcr.io/liamniou/dl-yt-from-rss-bot-bot:2026.12.21.4@sha256:2220c173a0acea965c0acf28b99949f0e6d1b66148f1366c64c060d2e3ce1da2
     container_name: dl-from-rss-bot
     restart: unless-stopped
     network_mode: host
