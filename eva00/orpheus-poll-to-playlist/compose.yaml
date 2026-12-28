@@ -1,7 +1,7 @@
 services:
   orpheus-poll:
     mem_limit: 112m # peak 7d +20%
-    image: ghcr.io/liamniou/orpheus-poll-to-playlist:2026.12.3.30@sha256:f636fbc12886109290f9f7cb19ddd9071247c43ef8a9dd6ef0f0cc65f6518737
+    image: ghcr.io/liamniou/orpheus-poll-to-playlist:2026.12.23.48@sha256:f06be3c08eb180e2323d657973d72773b0cc5d8481116ad41da7184160267daa
     container_name: orpheus-poll-to-playlist
     profiles: ["disabled"]  # remove to enable
     restart: unless-stopped
