@@ -1,7 +1,7 @@
 services:
   outline:
     mem_limit: 816m # peak 7d +20%
-    image: outlinewiki/outline:1.13.0
+    image: outlinewiki/outline:1.14.1
     container_name: outline
     restart: unless-stopped
     ports:
