@@ -33,7 +33,7 @@ services:
 
   poll-notifier:
     mem_limit: 64m
-    image: ghcr.io/liamniou/orpheus-poll-to-playlist-notifier:2026.12.3.30@sha256:8272c0a5d244f590b9b6354c51da586f12ae8bf4b1f3c1c294da518124fb6d4d
+    image: ghcr.io/liamniou/orpheus-poll-to-playlist-notifier:2026.12.23.48@sha256:4f0c114ab0e06993b2db93ea8cf54541584aa93b0f120a9e2e5146ba47f19875
     container_name: orpheus-poll-notifier
     profiles: ["disabled"]  # remove to enable
     restart: unless-stopped
