@@ -1,7 +1,7 @@
 services:
   invoice-qr:
     mem_limit: 512m
-    image: ghcr.io/liamniou/invoice-qr:2026.12.3.6@sha256:d68613618f78437f1b10c0d988b7ac41ee46eacde0bce39717e761e3ffa9b962
+    image: ghcr.io/liamniou/invoice-qr:2026.12.23.8@sha256:3aab078fb35d13d9f76d239486f87bc619c3bba3dea188cc8b7914d4b59a23ea
     container_name: invoice-qr
     restart: unless-stopped
     ports:
