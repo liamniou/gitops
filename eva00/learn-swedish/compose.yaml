@@ -5,7 +5,7 @@
 services:
   learn-swedish:
     # Built from github.com/liamniou/learn-swedish.
-    image: ghcr.io/liamniou/learn-swedish:2026.12.21.29@sha256:0f87b75ac54ef348b057f7ee526879ae3267b1bc03692a0846687b92100b383c
+    image: ghcr.io/liamniou/learn-swedish:2026.12.23.31@sha256:494b1a57a43c469405aeba64eec371c8b6d41635d6691e526264b74329f6b53a
     container_name: learn-swedish
     restart: unless-stopped
     mem_limit: 128m
