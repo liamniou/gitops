@@ -1,7 +1,7 @@
 services:
   homeflix-exporter:
     mem_limit: 112m # peak 7d +20%
-    image: ghcr.io/liamniou/homeflix-exporter:2026.12.14.5@sha256:0035b2def3ef48f49ec1d5dad689ef38047cbd9743a40743f6727cf340c34069
+    image: ghcr.io/liamniou/homeflix-exporter:2026.12.23.6@sha256:cdbbaea919c83c2f36139874b2def281434abf2d1080c5fc654463153c0df8d6
     container_name: homeflix-exporter
     restart: unless-stopped
     user: "1000:1000"
