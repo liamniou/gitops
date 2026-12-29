@@ -94,6 +94,19 @@ updates:
   - package-ecosystem: "docker-compose"
     assignees:
       - "liamniou"
+    directory: "/eva01/eva00-watchdog/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps(eva00-watchdog)"
+    labels:
+      - "dependencies"
+      - "docker"
+  - package-ecosystem: "docker-compose"
+    assignees:
+      - "liamniou"
     directory: "/eva01/exporters/"
     schedule:
       interval: "weekly"

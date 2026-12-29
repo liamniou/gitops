@@ -4,6 +4,9 @@ services:
     image: prom/alertmanager:v0.35.1
     container_name: alertmanager
     restart: unless-stopped
+    # Owner of the data dir. The image's default user cannot write there, so
+    # Alertmanager forgot which alerts it had already sent on every restart.
+    user: "1000:1000"
     ports:
       - 9093:9093
     volumes:
@@ -12,3 +15,5 @@ services:
     command:
       - '--config.file=/etc/alertmanager/alertmanager.yml'
       - '--storage.path=/alertmanager'
+      # At least repeat_interval in alertmanager.yml, or open alerts are sent again
+      - '--data.retention=8760h'

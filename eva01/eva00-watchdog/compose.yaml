@@ -1,0 +1,71 @@
+# Watches EVA-00 from EVA-01. Prometheus and Alertmanager run on EVA-00, so they
+# cannot report their own outage. Posts to Discord once per incident, no repeats
+# and no "resolved" message, same policy as Alertmanager.
+# Secrets: Vaultwarden item eva00-watchdog-eva01 (DISCORD_WEBHOOK_URL)
+
+services:
+  eva00-watchdog:
+    image: curlimages/curl:8.24.0
+    container_name: eva00-watchdog
+    restart: unless-stopped
+    mem_limit: 32m
+    init: true
+    user: "1000:1000"
+    environment:
+      TARGET: 192.168.0.237
+      INTERVAL: "60"
+      FAILS_TO_ALERT: "5"
+      OKS_TO_CLEAR: "15"
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:?set via doco-cd external_secrets}
+    volumes:
+      # Remembers an open incident, so a restart does not alert again
+      - /home/lestar/_volumes/eva00-watchdog/state:/state
+    configs:
+      - source: watchdog
+        target: /watchdog.sh
+    entrypoint: ["sh", "/watchdog.sh"]
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+configs:
+  watchdog:
+    content: |
+      healthy() { curl -fsS -m 10 -o /dev/null "http://$$TARGET:$$1/-/healthy" 2>/dev/null; }
+
+      fails=0
+      oks=0
+      echo "watching $$TARGET"
+      while true; do
+        broken=""
+        healthy 9090 || broken="Prometheus"
+        healthy 9093 || broken="$${broken:+$$broken and }Alertmanager"
+
+        if [ -z "$$broken" ]; then
+          fails=0
+          oks=$$((oks + 1))
+          if [ -f /state/alerted ] && [ "$$oks" -ge "$$OKS_TO_CLEAR" ]; then
+            rm -f /state/alerted
+            echo "$$(date -Iseconds) incident cleared"
+          fi
+        else
+          oks=0
+          fails=$$((fails + 1))
+          if nc -z -w 5 "$$TARGET" 22 2>/dev/null; then
+            text="**EVA-00 monitoring is down**\\n$$broken not responding on $$TARGET. The server is up, but no other alerts will arrive until this is fixed."
+          else
+            text="**EVA-00 is down**\\n$$TARGET is unreachable from EVA-01. No other alerts will arrive until it is back."
+          fi
+          echo "$$(date -Iseconds) failure $$fails: $$broken"
+          if [ "$$fails" -ge "$$FAILS_TO_ALERT" ] && [ ! -f /state/alerted ]; then
+            # Marked as alerted only once Discord accepts it, so a failed send is retried
+            if curl -fsS -m 20 -o /dev/null -H 'Content-Type: application/json' \
+              -d "{\"content\": \"🔥 CRITICAL $$text\"}" "$$DISCORD_WEBHOOK_URL"; then
+              touch /state/alerted
+              echo "$$(date -Iseconds) alert sent"
+            fi
+          fi
+        fi
+        sleep "$$INTERVAL"
+      done
