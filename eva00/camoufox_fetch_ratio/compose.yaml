@@ -3,7 +3,7 @@ services:
   ratio_exporter:
     container_name: ratio_exporter
     # Built from github.com/liamniou/camoufox_fetch_ratio.
-    image: ghcr.io/liamniou/camoufox_fetch_ratio:2026.12.23.8@sha256:9b56c70faaaeed6bb451f8a4ec4066cc7d5cb6842a05df688006ff0fdfdfc198
+    image: ghcr.io/liamniou/camoufox_fetch_ratio:2026.12.29.9@sha256:10b55a68767af2331c6f601fe4e4953789b4242d9bbb05ea7b9ad0ea85650d77
     # Caps the long-lived-browser memory leak: with memswap_limit == mem_limit the
     # leak can't spill into swap (it held 3 GiB of swap), so the container gets
     # OOM-restarted instead. Fixed upstream by liamniou/camoufox_fetch_ratio#20.
