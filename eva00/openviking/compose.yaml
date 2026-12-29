@@ -1,0 +1,67 @@
+services:
+  # Shared long-term memory for coding agents on all machines. Agents connect with a user key;
+  # Copilot's hooks save each turn and recall relevant memories (docs.openviking.ai/en/agents/copilot).
+  openviking:
+    mem_limit: 1536m # idles at ~410 MiB
+    image: ghcr.io/volcengine/openviking:v0.6.0@sha256:471884baf17eed8d67a9adabc0b0291a5d98437ee5ecd953c09248957f0cd318
+    container_name: openviking
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - TZ=Europe/Stockholm
+      - OPENVIKING_WITH_BOT=0
+      - OPENVIKING_CONFIG_FILE=/etc/openviking/ov.conf
+    ports:
+      # LAN and Twingate only: plain HTTP, so don't publish it to the internet.
+      - "1933:1933"
+    volumes:
+      - /home/lestar/_volumes/openviking:/app/.openviking
+    configs:
+      - source: ov-conf
+        target: /etc/openviking/ov.conf
+
+configs:
+  # Models go through copilot-api (eva00/openwebui), so chats stay with GitHub Copilot.
+  # litellm for embeddings: Copilot rejects the plain-string input the openai provider sends.
+  # Changing the embedding model or dimension requires a reindex.
+  # Vaultwarden item: openviking-eva00 (ROOT_API_KEY)
+  ov-conf:
+    content: |
+      {
+        "storage": {
+          "workspace": "/app/.openviking/data",
+          "agfs": { "backend": "local" },
+          "vectordb": { "backend": "local" }
+        },
+        "embedding": {
+          "max_concurrent": 4,
+          "dense": {
+            "provider": "litellm",
+            "model": "openai/text-embedding-3-small",
+            "api_base": "http://192.168.0.237:4141/v1",
+            "api_key": "unused",
+            "dimension": 1536
+          }
+        },
+        "vlm": {
+          "provider": "openai",
+          "model": "claude-haiku-5.5",
+          "api_base": "http://192.168.0.237:4141/v1",
+          "api_key": "unused",
+          "max_concurrent": 4,
+          "timeout": 300
+        },
+        "memory": {
+          "extraction_enabled": true,
+          "session_auto_commit": { "enabled": true, "idle_backend": "local" }
+        },
+        "server": {
+          "auth_mode": "api_key",
+          "root_api_key": "${OPENVIKING_ROOT_KEY}",
+          "user_config_defaults": { "privacy": { "mode": "auto", "restore": false } },
+          "observability": {
+            "metrics": { "enabled": true, "exporters": { "prometheus": { "enabled": true } } }
+          }
+        }
+      }
